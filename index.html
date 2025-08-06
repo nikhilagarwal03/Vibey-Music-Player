@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="img1.png" type="image/png">
+    <title>Vibey Presents</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="">
+    <div class="player-grid-container">
+
+        <div class="player card">
+
+            <h1 class="main-title">Now Playing</h1>
+
+            <div class="cover-art-container">
+                <img id="cover" src="img1.png" alt="Album Cover" class="cover-art">
+            </div>
+
+            <div class="song-info">
+                <h2 id="song-title" class="SongTitle">Song Title</h2>
+                <div class="song-actions">
+                    <button id="favorite-main" class="btn icon-btn main-favorite">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button id="repeat" class="btn icon-btn">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button id="shuffle" class="btn icon-btn">
+                        <i class="fas fa-random"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="time-display">
+                <span id="current-time">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+
+            <audio id="audio-player" src=""></audio>
+
+            <div class="progress-container">
+                <div class="progressBar" id="progress-bar">
+                    <div class="progressIndicator" id="progress"></div>
+                    <div class="progressThumb" id="progress-thumb"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="prev" class="btn control-btn"><i class="fas fa-step-backward"></i></button>
+                <button id="play" class="btn control-btn play-pause-btn"><i
+                        class="fas fa-play"></i></button>
+                <button id="next" class="btn control-btn"><i class="fas fa-step-forward"></i></button>
+                <div class="volume-control-area">
+                    <button id="volume" class="btn icon-btn volume-btn"><i
+                            class="fas fa-volume-up"></i></button>
+                    <input type="range" id="volume-control" class="volume-slider" min="0" max="1"
+                        step="0.01" value="1">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="playlist-container card main-playlist-view">
+            <h3 id="main-playlist-title" class="section-title">All Songs</h3>
+            <button id="show-all-songs-btn" class="btn small-btn" style="display: none;">Show All</button>
+
+            <div class="search-sort-container">
+
+                <div class="search-container input-group">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search-input" class="input-field" placeholder="Search songs...">
+                </div>
+
+                <div class="sort-container input-group">
+                    <label for="sort-select">Sort:</label>
+                    <select id="sort-select" class="select-field">
+                        <option value="default">Default</option>
+                        <option value="title">Title</option>
+                        <option value="recently">Recently Played</option>
+                        <option value="most-played">Most Played</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <ul id="playlist" class="song-list"></ul>
+
+        </div>
+
+        <div class="user-playlists-container card">
+            <h3 class="section-title">My Playlists</h3>
+            <div class="create-playlist-container input-group horizontal">
+                <input type="text" id="new-playlist-name" class="input-field"
+                    placeholder="New playlist name...">
+                <button id="create-playlist-btn" class="btn small-btn">Create</button>
+            </div>
+            <ul id="user-playlists-list" class="song-list user-playlist-display">
+            </ul>
+        </div>
+
+        <div class="favorites-container card">
+            <h3 class="section-title">Favorites</h3>
+            <ul id="favorites-list" class="song-list"></ul>
+        </div>
+    </div>
+
+    <div class="theme-toggle-container card">
+        <span>Dark</span>
+        <label class="toggle-switch">
+            <input type="checkbox" id="theme-toggle">
+            <span class="slider"></span>
+        </label>
+        <span>Light</span>
+    </div>
+
+    <div class="branding-card card">
+        <img src="img1.png" alt="Vibey Logo" class="branding-logo" />
+        <div class="branding-content">
+            <h2 class="branding-title">Vibey</h2>
+            <p class="developer-credit">Crafted by <strong>Nikhil Agarwal</strong></p>
+        </div>
+    </div>
+
+    <div id="add-to-playlist-modal" class="modal">
+        <div class="modal-content card"> <span
+                class="close-modal-btn">&times;</span>
+            <h4>Add "<span id="modal-song-title"></span>" to Playlist:</h4>
+            <ul id="modal-playlist-selection" class="song-list">
+            </ul>
+            <div class="create-playlist-container input-group horizontal modal-create">
+                <input type="text" id="modal-new-playlist-name" class="input-field"
+                    placeholder="Or create new playlist...">
+                <button id="modal-create-playlist-btn" class="btn small-btn">Create & Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service worker registered'))
+                    .catch(err => console.error(`Service Worker Error: ${err}`));
+            });
+        }
+    </script>
+</body>
+
+</html>

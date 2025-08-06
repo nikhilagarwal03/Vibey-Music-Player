@@ -1,0 +1,21 @@
+{
+  "name": "Vibey Music Player",
+  "short_name": "Vibey",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#2785ff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "img1.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "img1.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Song Collection🎵🎧</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+    <div class="player-container">
+        <div class="player">
+            <h1>Songs🎶</h1>
+            <img id="cover" src="img 5.png"  alt="Album Cover">
+            <div class="song-info">
+                <h2 id="song-title">Wavy</h2>
+                <button id="favorite-main"><i class="far fa-heart"></i></button>
+                <button id="repeat"><i class="fas fa-redo"></i></button>
+                <button id="shuffle"><i class="fas fa-random"></i></button>
+            </div>
+            <div class="time-display">
+                <span id="current-time">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+            <audio id="audio-player" src="punjabi/Wavy.m4a"></audio>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress" id="progress"></div>
+                    <div class="progress-thumb" id="progress-thumb"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="prev"><i class="fas fa-step-backward"></i></button>
+                <button id="play"><i class="fas fa-play"></i></button>
+                <button id="next"><i class="fas fa-step-forward"></i></button>
+                <button id="volume"><i class="fas fa-volume-up"></i></button>
+                <input type="range" id="volume-control" min="0" max="1" step="0.01" value="1">
+
+            </div>
+        </div>
+        <div class="playlist-container main-playlist-view">
+            <h3 id="main-playlist-title">All Songs</h3> 
+            <button id="show-all-songs-btn" class="small-btn" style="display: none;">Show All</button>
+
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Search songs...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <div class="sort-container">
+                <label>Sort by:</label>
+                <select id="sort-select">
+                    <option value="default">Default</option>
+                    <option value="title">Title</option>
+                    <option value="recently">Recently Played</option>
+                    <option value="most-played">Most Played</option>
+                </select>
+            </div>
+            <ul id="playlist"></ul>
+        </div>
+
+        <div class="user-playlists-container">
+            <h3>My Playlists</h3>
+            <div class="create-playlist-container">
+                 <input type="text" id="new-playlist-name" placeholder="New playlist name...">
+                 <button id="create-playlist-btn" class="small-btn">Create</button>
+            </div>
+            <ul id="user-playlists-list"></ul>
+        </div>
+
+        <div class="favorites-container">
+            <h3>❤️ Favorites</h3>
+            <ul id="favorites-list"></ul>
+        </div>
+    </div>
+    </div>
+
+    <div id="add-to-playlist-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal-btn">&times;</span>
+            <h4>Add "<span id="modal-song-title"></span>" to Playlist:</h4>
+            <ul id="modal-playlist-selection"></ul>
+             <div class="create-playlist-container">
+                 <input type="text" id="modal-new-playlist-name" placeholder="Or create new playlist...">
+                 <button id="modal-create-playlist-btn" class="small-btn">Create & Add</button>
+             </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+
+</html>
