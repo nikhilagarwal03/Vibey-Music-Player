@@ -102,8 +102,6 @@
             return Math.min(Math.max(value, min), max);
         }
 
-        // --- Local Storage Functions ---
-
         // 4. function that saves changes in localStorage 
         function saveToLocalStorage(key, value) {
             try {
@@ -124,8 +122,6 @@
                 return defaultValue;
             }
         }
-
-        // --- Playlist Management ---
 
         // 6. Function to load Songs using "loadFromLocalStorage" function 
         function loadPlaylists() {
@@ -193,21 +189,7 @@
             return true;
         }
 
-        // 10. Function to deletePlaylist and Rendering in savePlaylists & renderUserPlaylists
-        function deletePlaylist(name) {
-            if (!state.playlists[name]) return; // Or show error
-            if (confirm(`Are you sure you want to delete the playlist "${name}"?`)) {
-                delete state.playlists[name];
-                savePlaylists();
-                renderUserPlaylists();
-                // If the deleted playlist was the active one, switch back to "All Songs"
-                if (state.currentPlaylist === name) {
-                    showAllSongs();
-                }
-            }
-        }
-
-        // 11. Function to updateDisplayOrder in a playlist 
+        // 10. Function to updateDisplayOrder in a playlist 
         function updateDisplayOrder() {
             let baseOrder = [];
             let baseIndices;
@@ -250,230 +232,25 @@
             state.displayOrderIndices = baseIndices; // This is the final order for rendering/playback
         }
 
-        // 12. Function to addSongToPlaylist and rendering updateDisplayOrder and renderPlaylist Functions
-        function addSongToPlaylist(playlistName, songIndex) {
-            if (!state.playlists[playlistName] || !state.songData[songIndex]) {
-                console.error("Invalid playlist name or song index for add.");
-                return;
-            }
-            if (!state.playlists[playlistName].includes(songIndex)) {
-                state.playlists[playlistName].push(songIndex);
-                savePlaylists();
-                // Optional: Refresh if viewing this playlist
-                if (state.currentPlaylist === playlistName) {
-                    updateDisplayOrder(); // Re-filter/sort might be needed
-                    renderPlaylist(); // Update main view
+        // 11. syncActiveListItem function to keep changes up to date 
+        function syncActiveListItem(activeIndex) {
+            // Update main playlist view
+            dom.mainPlaylistContainer.querySelectorAll('.playlist-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.index, 10) === activeIndex) {
+                    item.classList.add('active');
                 }
-                alert(`Song added to "${playlistName}".`);
-            } else {
-                alert("Song already in this playlist.");
-            }
-        }
-
-        // 13. Function to removeSongFromPlaylist and rendering updateDisplayOrder and renderPlaylist Functions
-        function removeSongFromPlaylist(playlistName, songIndex) {
-            if (!state.playlists[playlistName] || !state.songData[songIndex]) {
-                console.error("Invalid playlist name or song index for remove.");
-                return;
-            }
-            const indexInPlaylist = state.playlists[playlistName].indexOf(songIndex);
-            if (indexInPlaylist > -1) {
-                state.playlists[playlistName].splice(indexInPlaylist, 1);
-                savePlaylists();
-                // If removing from the currently active playlist, refresh the view
-                if (state.currentPlaylist === playlistName) {
-                    updateDisplayOrder(); // Recalculate display order for the playlist
-                    renderPlaylist(); // Re-render the main playlist view
-                }
-                alert(`Song removed from "${playlistName}".`);
-            }
-        }
-
-        // 14. Function to loadPlayStats useful for filtering and sorting Songs
-        function loadPlayStats() {
-            const stats = loadFromLocalStorage('songStats', {}); // Load saved stats, default to empty object
-            state.songData.forEach((song, index) => { // Iterate through each song in the current state
-                if (stats[index]) { // Check if stats exist for this song's index
-                    // If stats exist, load them, ensuring playCount is an integer
-                    song.playCount = parseInt(stats[index].playCount) || 0;
-                    song.lastPlayed = stats[index].lastPlayed || null;
-                } else {
-                    // If no saved stats for this song, initialize them
-                    song.playCount = 0;
-                    song.lastPlayed = null;
+            });
+            // Update favorites list view
+            dom.favoritesListContainer.querySelectorAll('.playlist-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.index, 10) === activeIndex) {
+                    item.classList.add('active');
                 }
             });
         }
 
-        // 15. Function to updateAndSavePlayStats for implementing loadPlayStats 
-        function updateAndSavePlayStats(index) {
-            const song = state.songData[index];
-            if (!song) return;
-
-            song.playCount = (song.playCount || 0) + 1;
-            song.lastPlayed = new Date().toISOString();
-
-            // Save only the stats part to localStorage
-            const statsToSave = state.songData.reduce((acc, s, i) => {
-                acc[i] = { playCount: s.playCount, lastPlayed: s.lastPlayed };
-                return acc;
-            }, {});
-            saveToLocalStorage('songStats', statsToSave);
-        }
-
-        // 16. Function to loadFavorites in a playlist 
-        function loadFavorites() {
-            const favoriteIndices = loadFromLocalStorage('favorites', []);
-            if (!Array.isArray(favoriteIndices)) {
-                console.error("Corrupted favorites data in localStorage.");
-                saveToLocalStorage('favorites', []); // Reset
-                return;
-            }
-            // Reset all first
-            state.songData.forEach(song => song.isFavorite = false);
-            // Apply saved favorites
-            favoriteIndices.forEach(index => {
-                if (typeof index === 'number' && state.songData[index]) {
-                    state.songData[index].isFavorite = true;
-                }
-            });
-        }
-
-        // 17. Function to saveFavorites in a playlist 
-        function saveFavorites() {
-            const favoriteIndices = state.songData.reduce((acc, song, index) => {
-                if (song.isFavorite) acc.push(index);
-                return acc;
-            }, []);
-            saveToLocalStorage('favorites', favoriteIndices);
-        }
-
-        // 18. Function to mark/unmark Favourite Songs and rendering into other functions 
-        function toggleFavorite(index) {
-            if (state.songData[index]) {
-                state.songData[index].isFavorite = !state.songData[index].isFavorite;
-                saveFavorites();
-                renderPlaylist();
-                renderFavoritesList();
-                updateMainFavoriteButton();
-                const listItem = dom.mainPlaylistContainer.querySelector(`.playlist-item[data-index="${index}"]`);
-                if (listItem) {
-                    const favBtn = listItem.querySelector('.favorite-btn');
-                    const favIcon = favBtn?.querySelector('i');
-                    if (favBtn && favIcon) {
-                        favBtn.classList.toggle('favorite', state.songData[index].isFavorite);
-                        favIcon.classList.toggle('fas', state.songData[index].isFavorite);
-                        favIcon.classList.toggle('far', !state.songData[index].isFavorite);
-                    }
-                }
-            } else {
-                console.error("Invalid index for toggleFavorite:", index);
-            }
-        }
-
-        // ---- Main Player UI functions ----
-        // 19. Function to updatePlayButtonIcon in Player 
-        function updatePlayButtonIcon() {
-            if (!dom.playIcon) return;
-            const isPaused = dom.audioPlayer.paused;
-            dom.playIcon.classList.toggle('fa-play', isPaused);
-            dom.playIcon.classList.toggle('fa-pause', !isPaused);
-        }
-
-        // 20. Function to updateVolumeIcon in Player 
-        function updateVolumeIcon() {
-            if (!dom.volumeIcon) return;
-            const volume = dom.audioPlayer.volume;
-            const muted = dom.audioPlayer.muted;
-            dom.volumeIcon.classList.remove('fa-volume-up', 'fa-volume-down', 'fa-volume-off');
-            if (muted || volume === 0) {
-                dom.volumeIcon.classList.add('fa-volume-off');
-            } else if (volume >= 0.5) { // Threshold adjusted for clarity
-                dom.volumeIcon.classList.add('fa-volume-up');
-            } else {
-                dom.volumeIcon.classList.add('fa-volume-down');
-            }
-        }
-
-        // 21. Function to updateMainFavoriteButton in Player
-        function updateMainFavoriteButton() {
-            if (!dom.favoriteMainBtn || !dom.favoriteMainIcon) return;
-            if (state.currentSongIndex === null || state.currentSongIndex < 0 || state.currentSongIndex >= state.songData.length) {
-                dom.favoriteMainIcon.classList.add('far');
-                dom.favoriteMainIcon.classList.remove('fas');
-                dom.favoriteMainBtn.classList.remove('favorite');
-                return;
-            }
-            const currentSongData = state.songData[state.currentSongIndex];
-            if (!currentSongData) return; // Should not happen if index is valid
-
-            const isFav = currentSongData.isFavorite;
-            dom.favoriteMainIcon.classList.toggle('far', !isFav);
-            dom.favoriteMainIcon.classList.toggle('fas', isFav);
-            dom.favoriteMainBtn.classList.toggle('favorite', isFav);
-        }
-
-        // 22. Function to updateProgress in Player
-        function updateProgress() {
-            if (state.isDraggingProgress || !dom.audioPlayer) return; // Don't update if dragging
-
-            const { currentTime, duration } = dom.audioPlayer;
-            if (!duration || isNaN(duration) || duration <= 0) {
-                // Handle cases where duration is not available yet
-                dom.progress.style.width = '0%';
-                dom.progressThumb.style.left = '-6px'; // Reset thumb
-                dom.currentTimeEl.textContent = formatTime(0);
-                dom.durationEl.textContent = formatTime(0);
-                return;
-            }
-
-            const progressPercent = clamp((currentTime / duration) * 100, 0, 100);
-            dom.progress.style.width = `${progressPercent}%`;
-            // Calculate thumb position relative to progress bar width
-            const thumbPosition = (progressPercent / 100) * dom.progressContainer.offsetWidth;
-            dom.progressThumb.style.left = `calc(${progressPercent}% - 6px)`; // Adjust for thumb width
-
-
-            dom.currentTimeEl.textContent = formatTime(currentTime);
-            // Update duration only once when it becomes available
-            if (dom.durationEl.textContent === '0:00' || dom.durationEl.textContent !== formatTime(duration)) {
-                dom.durationEl.textContent = formatTime(duration);
-            }
-        }
-
-        // 23. Function to updateRepeatButtonUI in Player
-        function updateRepeatButtonUI() {
-            if (!dom.repeatBtn) return;
-            dom.repeatBtn.classList.remove('repeat-all', 'repeat-one', 'active'); // Clear previous states, use 'active' for general indication
-            dom.repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i>'; // Default icon
-
-            if (state.repeatMode === 'all') {
-                dom.repeatBtn.classList.add('repeat-all', 'active');
-                dom.repeatBtn.innerHTML = '<i class="fas fa-redo"></i>'; // Changed icon for 'all'
-            } else if (state.repeatMode === 'one') {
-                dom.repeatBtn.classList.add('repeat-one', 'active');
-                dom.repeatBtn.innerHTML = '<i class="fas fa-redo"></i><span class="repeat-indicator">1</span>';
-            }
-        }
-
-        // 24. Function to updateShuffleButtonUI in Player
-        function updateShuffleButtonUI() {
-            if (!dom.shuffleBtn) return;
-            dom.shuffleBtn.classList.toggle('active', state.isShuffleMode);
-        }
-
-        // 25. Function to updatePlaylistTitleAndButton in Player
-        function updatePlaylistTitleAndButton() {
-            if (state.currentPlaylist) {
-                dom.mainPlaylistTitle.textContent = `Playlist: ${state.currentPlaylist}`;
-                dom.showAllSongsBtn.style.display = 'inline-block';
-            } else {
-                dom.mainPlaylistTitle.textContent = 'All Songs';
-                dom.showAllSongsBtn.style.display = 'none';
-            }
-        }
-
-        // --- List Rendering ---
+        // 12. Function to createSongListItem 
         function createSongListItemHTML(songIndex, isActive) {
             const song = state.songData[songIndex];
             if (!song) return '';
@@ -504,6 +281,7 @@
         `;
         }
 
+        // 13. renderplaylist function using "createSongListItemHTML" function 
         function renderPlaylist() {
             console.log("Rendering playlist with indices:", JSON.stringify(state.displayOrderIndices)); // Log indices being rendered
             if (!dom.mainPlaylistContainer) return;
@@ -517,6 +295,179 @@
             syncActiveListItem(state.currentSongIndex); // Highlight correctly
         }
 
+        // 14. Function to addSongToPlaylist and rendering updateDisplayOrder and renderPlaylist Functions
+        function addSongToPlaylist(playlistName, songIndex) {
+            if (!state.playlists[playlistName] || !state.songData[songIndex]) {
+                console.error("Invalid playlist name or song index for add.");
+                return;
+            }
+            if (!state.playlists[playlistName].includes(songIndex)) {
+                state.playlists[playlistName].push(songIndex);
+                savePlaylists();
+                // Optional: Refresh if viewing this playlist
+                if (state.currentPlaylist === playlistName) {
+                    updateDisplayOrder(); // Re-filter/sort might be needed
+                    renderPlaylist(); // Update main view
+                }
+                alert(`Song added to "${playlistName}".`);
+            } else {
+                alert("Song already in this playlist.");
+            }
+        }
+
+        // 15. Function to removeSongFromPlaylist and rendering updateDisplayOrder and renderPlaylist Functions
+        function removeSongFromPlaylist(playlistName, songIndex) {
+            if (!state.playlists[playlistName] || !state.songData[songIndex]) {
+                console.error("Invalid playlist name or song index for remove.");
+                return;
+            }
+            const indexInPlaylist = state.playlists[playlistName].indexOf(songIndex);
+            if (indexInPlaylist > -1) {
+                state.playlists[playlistName].splice(indexInPlaylist, 1);
+                savePlaylists();
+                // If removing from the currently active playlist, refresh the view
+                if (state.currentPlaylist === playlistName) {
+                    updateDisplayOrder(); // Recalculate display order for the playlist
+                    renderPlaylist(); // Re-render the main playlist view
+                }
+                alert(`Song removed from "${playlistName}".`);
+            }
+        }
+
+        // 16. Function to loadPlayStats useful for filtering and sorting Songs
+        function loadPlayStats() {
+            const stats = loadFromLocalStorage('songStats', {}); // Load saved stats, default to empty object
+            state.songData.forEach((song, index) => { // Iterate through each song in the current state
+                if (stats[index]) { // Check if stats exist for this song's index
+                    // If stats exist, load them, ensuring playCount is an integer
+                    song.playCount = parseInt(stats[index].playCount) || 0;
+                    song.lastPlayed = stats[index].lastPlayed || null;
+                } else {
+                    // If no saved stats for this song, initialize them
+                    song.playCount = 0;
+                    song.lastPlayed = null;
+                }
+            });
+        }
+
+        // 17. Function to updateAndSavePlayStats for implementing loadPlayStats 
+        function updateAndSavePlayStats(index) {
+            const song = state.songData[index];
+            if (!song) return;
+
+            song.playCount = (song.playCount || 0) + 1;
+            song.lastPlayed = new Date().toISOString();
+
+            // Save only the stats part to localStorage
+            const statsToSave = state.songData.reduce((acc, s, i) => {
+                acc[i] = { playCount: s.playCount, lastPlayed: s.lastPlayed };
+                return acc;
+            }, {});
+            saveToLocalStorage('songStats', statsToSave);
+        }
+
+        // 18. Function to updatePlayButtonIcon in Player 
+        function updatePlayButtonIcon() {
+            if (!dom.playIcon) return;
+            const isPaused = dom.audioPlayer.paused;
+            dom.playIcon.classList.toggle('fa-play', isPaused);
+            dom.playIcon.classList.toggle('fa-pause', !isPaused);
+        }
+
+        // 19. Function to updateVolumeIcon in Player 
+        function updateVolumeIcon() {
+            if (!dom.volumeIcon) return;
+            const volume = dom.audioPlayer.volume;
+            const muted = dom.audioPlayer.muted;
+            dom.volumeIcon.classList.remove('fa-volume-up', 'fa-volume-down', 'fa-volume-off');
+            if (muted || volume === 0) {
+                dom.volumeIcon.classList.add('fa-volume-off');
+            } else if (volume >= 0.5) { // Threshold adjusted for clarity
+                dom.volumeIcon.classList.add('fa-volume-up');
+            } else {
+                dom.volumeIcon.classList.add('fa-volume-down');
+            }
+        }
+
+        // 20. Function to updateProgress in Player
+        function updateProgress() {
+            if (state.isDraggingProgress || !dom.audioPlayer) return; // Don't update if dragging
+
+            const { currentTime, duration } = dom.audioPlayer;
+            if (!duration || isNaN(duration) || duration <= 0) {
+                // Handle cases where duration is not available yet
+                dom.progress.style.width = '0%';
+                dom.progressThumb.style.left = '-6px'; // Reset thumb
+                dom.currentTimeEl.textContent = formatTime(0);
+                dom.durationEl.textContent = formatTime(0);
+                return;
+            }
+
+            const progressPercent = clamp((currentTime / duration) * 100, 0, 100);
+            dom.progress.style.width = `${progressPercent}%`;
+            // Calculate thumb position relative to progress bar width
+            const thumbPosition = (progressPercent / 100) * dom.progressContainer.offsetWidth;
+            dom.progressThumb.style.left = `calc(${progressPercent}% - 6px)`; // Adjust for thumb width
+
+
+            dom.currentTimeEl.textContent = formatTime(currentTime);
+            // Update duration only once when it becomes available
+            if (dom.durationEl.textContent === '0:00' || dom.durationEl.textContent !== formatTime(duration)) {
+                dom.durationEl.textContent = formatTime(duration);
+            }
+        }
+
+        // 21. Function to updateRepeatButtonUI in Player
+        function updateRepeatButtonUI() {
+            if (!dom.repeatBtn) return;
+            dom.repeatBtn.classList.remove('repeat-all', 'repeat-one', 'active'); // Clear previous states, use 'active' for general indication
+            dom.repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i>'; // Default icon
+
+            if (state.repeatMode === 'all') {
+                dom.repeatBtn.classList.add('repeat-all', 'active');
+                dom.repeatBtn.innerHTML = '<i class="fas fa-redo"></i>'; // Changed icon for 'all'
+            } else if (state.repeatMode === 'one') {
+                dom.repeatBtn.classList.add('repeat-one', 'active');
+                dom.repeatBtn.innerHTML = '<i class="fas fa-redo"></i><span class="repeat-indicator">1</span>';
+            }
+        }
+
+        // 22. Function to updateShuffleButtonUI in Player
+        function updateShuffleButtonUI() {
+            if (!dom.shuffleBtn) return;
+            dom.shuffleBtn.classList.toggle('active', state.isShuffleMode);
+        }
+
+        // 23. Function to updatePlaylistTitleAndButton in Player
+        function updatePlaylistTitleAndButton() {
+            if (state.currentPlaylist) {
+                dom.mainPlaylistTitle.textContent = `Playlist: ${state.currentPlaylist}`;
+                dom.showAllSongsBtn.style.display = 'inline-block';
+            } else {
+                dom.mainPlaylistTitle.textContent = 'All Songs';
+                dom.showAllSongsBtn.style.display = 'none';
+            }
+        }
+
+        // 24. Function to updateMainFavoriteButton in Player
+        function updateMainFavoriteButton() {
+            if (!dom.favoriteMainBtn || !dom.favoriteMainIcon) return;
+            if (state.currentSongIndex === null || state.currentSongIndex < 0 || state.currentSongIndex >= state.songData.length) {
+                dom.favoriteMainIcon.classList.add('far');
+                dom.favoriteMainIcon.classList.remove('fas');
+                dom.favoriteMainBtn.classList.remove('favorite');
+                return;
+            }
+            const currentSongData = state.songData[state.currentSongIndex];
+            if (!currentSongData) return; // Should not happen if index is valid
+
+            const isFav = currentSongData.isFavorite;
+            dom.favoriteMainIcon.classList.toggle('far', !isFav);
+            dom.favoriteMainIcon.classList.toggle('fas', isFav);
+            dom.favoriteMainBtn.classList.toggle('favorite', isFav);
+        }
+
+        // 25. renderFavoritesList function using "createSongListItemHTML" function  
         function renderFavoritesList() {
             if (!dom.favoritesListContainer) return;
             let favoritesHTML = '';
@@ -530,23 +481,57 @@
             dom.favoritesListContainer.innerHTML = favoritesHTML || '<li class="empty-list-msg">No favorites yet.</li>';
         }
 
-        function syncActiveListItem(activeIndex) {
-            // Update main playlist view
-            dom.mainPlaylistContainer.querySelectorAll('.playlist-item').forEach(item => {
-                item.classList.remove('active');
-                if (parseInt(item.dataset.index, 10) === activeIndex) {
-                    item.classList.add('active');
-                }
-            });
-            // Update favorites list view
-            dom.favoritesListContainer.querySelectorAll('.playlist-item').forEach(item => {
-                item.classList.remove('active');
-                if (parseInt(item.dataset.index, 10) === activeIndex) {
-                    item.classList.add('active');
+        // 26. Function to loadFavorites in a playlist 
+        function loadFavorites() {
+            const favoriteIndices = loadFromLocalStorage('favorites', []);
+            if (!Array.isArray(favoriteIndices)) {
+                console.error("Corrupted favorites data in localStorage.");
+                saveToLocalStorage('favorites', []); // Reset
+                return;
+            }
+            // Reset all first
+            state.songData.forEach(song => song.isFavorite = false);
+            // Apply saved favorites
+            favoriteIndices.forEach(index => {
+                if (typeof index === 'number' && state.songData[index]) {
+                    state.songData[index].isFavorite = true;
                 }
             });
         }
 
+        // 27. Function to saveFavorites in a playlist 
+        function saveFavorites() {
+            const favoriteIndices = state.songData.reduce((acc, song, index) => {
+                if (song.isFavorite) acc.push(index);
+                return acc;
+            }, []);
+            saveToLocalStorage('favorites', favoriteIndices);
+        }
+
+        // 28. Function to mark/unmark Favourite Songs and rendering into other functions 
+        function toggleFavorite(index) {
+            if (state.songData[index]) {
+                state.songData[index].isFavorite = !state.songData[index].isFavorite;
+                saveFavorites();
+                renderPlaylist();
+                renderFavoritesList();
+                updateMainFavoriteButton();
+                const listItem = dom.mainPlaylistContainer.querySelector(`.playlist-item[data-index="${index}"]`);
+                if (listItem) {
+                    const favBtn = listItem.querySelector('.favorite-btn');
+                    const favIcon = favBtn?.querySelector('i');
+                    if (favBtn && favIcon) {
+                        favBtn.classList.toggle('favorite', state.songData[index].isFavorite);
+                        favIcon.classList.toggle('fas', state.songData[index].isFavorite);
+                        favIcon.classList.toggle('far', !state.songData[index].isFavorite);
+                    }
+                }
+            } else {
+                console.error("Invalid index for toggleFavorite:", index);
+            }
+        }
+
+        // 29. Function to loadSong in the player 
         // --- Core Player Logic ---
         function loadSong(originalIndex, shouldPlay = false) {
             // Validate originalIndex against songData length
@@ -602,129 +587,7 @@
             }
         }
 
-        function playPauseToggle() {
-            if (!dom.audioPlayer) return;
-            if (dom.audioPlayer.paused) {
-                // Attempt to play, handling potential promise rejection
-                const playPromise = dom.audioPlayer.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(error => {
-                        console.error("Audio play failed:", error);
-                        updatePlayButtonIcon();
-                    });
-                }
-            } else {
-                dom.audioPlayer.pause();
-            }
-            // Note: 'play' and 'pause' events will trigger updatePlayButtonIcon
-        }
-
-        function getNextSongIndex() {
-            if (state.displayOrderIndices.length === 0) return null; // No songs in current view
-
-            let currentIndexInDisplayOrder = state.displayOrderIndices.indexOf(state.currentSongIndex);
-
-            // Handle case where current song isn't in the display list (e.g., after filtering/playlist change)
-            // or if no song is currently loaded (currentSongIndex is null)
-            if (currentIndexInDisplayOrder === -1 || state.currentSongIndex === null) {
-                return state.displayOrderIndices[0]; // Start from the beginning of the current view
-            }
-
-            // Determine next index based on repeat mode
-            if (state.repeatMode === 'one' && !dom.audioPlayer.paused) { // Only repeat 'one' if actually playing
-                return state.currentSongIndex; // Return current song to repeat it
-            }
-
-            let nextIndexInDisplayOrder = (currentIndexInDisplayOrder + 1);
-
-            if (nextIndexInDisplayOrder >= state.displayOrderIndices.length) {
-                if (state.repeatMode === 'all' || state.currentPlaylist) { // Wrap around if repeating all or in a playlist
-                    nextIndexInDisplayOrder = 0;
-                } else {
-                    return null; // Stop at the end if not repeating all and not in a playlist
-                }
-            }
-
-            return state.displayOrderIndices[nextIndexInDisplayOrder];
-        }
-
-        function getPreviousSongIndex() {
-            if (state.displayOrderIndices.length === 0) return null;
-
-            let currentIndexInDisplayOrder = state.displayOrderIndices.indexOf(state.currentSongIndex);
-
-            // Handle edge cases like current song not found or no song loaded
-            if (currentIndexInDisplayOrder === -1 || state.currentSongIndex === null) {
-                return state.displayOrderIndices[0]; // Default to first song
-            }
-
-            let prevIndexInDisplayOrder = (currentIndexInDisplayOrder - 1);
-
-            if (prevIndexInDisplayOrder < 0) {
-                if (state.repeatMode === 'all' || state.currentPlaylist) { // Wrap around if repeating or in playlist
-                    prevIndexInDisplayOrder = state.displayOrderIndices.length - 1;
-                } else {
-                    return state.displayOrderIndices[0]; // Go back to first song if not repeating/playlist
-                }
-            }
-            return state.displayOrderIndices[prevIndexInDisplayOrder];
-        }
-
-        function playNext() {
-            const nextIndex = getNextSongIndex();
-            if (nextIndex !== null) {
-                loadSong(nextIndex, true);
-            } else {
-                // Optional: Stop playback or handle end of non-repeating list
-                dom.audioPlayer.pause();
-                loadSong(state.displayOrderIndices[0] || 0, false); // Go back to first song, paused
-                console.log("End of playlist (no repeat)");
-            }
-        }
-
-        function playPrevious() {
-            // If more than 3 seconds into the song, restart it
-            if (dom.audioPlayer.currentTime > 3) {
-                dom.audioPlayer.currentTime = 0;
-            } else {
-                const prevIndex = getPreviousSongIndex();
-                if (prevIndex !== null) {
-                    loadSong(prevIndex, true); // Load and play previous
-                } else {
-                    // Handle beginning of list if needed (e.g., maybe stop or do nothing)
-                    loadSong(state.displayOrderIndices[0] || 0, true); // Restart first song
-                }
-            }
-        }
-
-        // --- Feature Toggles & Modes ---
-
-        function toggleShuffleMode() {
-            state.isShuffleMode = !state.isShuffleMode;
-            localStorage.setItem("isShuffleMode", state.isShuffleMode); // Save preference
-            updateDisplayOrder(); // Update the order used for playback and display
-            renderPlaylist(); // Re-render playlist in the new order
-            updateShuffleButtonUI();
-        }
-
-        function toggleRepeatMode() {
-            if (state.repeatMode === 'none') state.repeatMode = 'all';
-            else if (state.repeatMode === 'all') state.repeatMode = 'one';
-            else state.repeatMode = 'none';
-            localStorage.setItem("repeatMode", state.repeatMode); // Save preference
-            updateRepeatButtonUI();
-        }
-
-        function toggleTheme() {
-            const isLight = dom.themeToggle.checked;
-            dom.body.classList.toggle('light-theme', isLight);
-            localStorage.setItem("theme", isLight ? "light" : "dark");
-        }
-
-        // Determines the actual order of songs for playback and playlist display
-
-
-        // --- Search & Sort ---
+        // 30. Function to Sort Songs
         function applySort(criteria) {
             let sortedIndices = songs.map((_, index) => index); // Start with 0, 1, 2...
 
@@ -759,12 +622,13 @@
             // unless you implement sorting within playlists separately.
         }
 
+        // 31. Function to apply searching on sorting
         function applySearchFilter() {
             updateDisplayOrder();
             renderPlaylist();
         }
 
-        // Switches view to a specific user playlist
+        // 32. Function that Switches view to a specific user playlist
         function showPlaylist(playlistName) {
             if (!state.playlists[playlistName]) return;
             state.currentPlaylist = playlistName;
@@ -778,7 +642,7 @@
             }
         }
 
-        // Switches view back to "All Songs"
+        // 33. Function that Switches view back to "All Songs"
         function showAllSongs() {
             state.currentPlaylist = null;
             // Reset search and sort? Or keep them? Let's keep them for now.
@@ -791,7 +655,22 @@
             renderUserPlaylists(); // De-highlight active playlist
         }
 
+        // 34. Function to deletePlaylist and Rendering in savePlaylists & renderUserPlaylists
+        function deletePlaylist(name) {
+            if (!state.playlists[name]) return; // Or show error
+            if (confirm(`Are you sure you want to delete the playlist "${name}"?`)) {
+                delete state.playlists[name];
+                savePlaylists();
+                renderUserPlaylists();
+                // If the deleted playlist was the active one, switch back to "All Songs"
+                if (state.currentPlaylist === name) {
+                    showAllSongs();
+                }
+            }
+        }
+
         // --- Modal Logic ---
+        // 35. Function to open modal when "addSongToPlaylist" is clicked 
         function openAddToPlaylistModal(songIndex) {
             const song = state.songData[songIndex];
             if (!song) return;
@@ -818,11 +697,13 @@
             dom.addToPlaylistModal.style.display = 'block';
         }
 
+        // 36. Function to close opened modal 
         function closeAddToPlaylistModal() {
             dom.addToPlaylistModal.style.display = 'none';
             state.songIndexToAdd = null; // Clear stored index
         }
 
+        // 37. Function to handle and select playlist in modal 
         function handleModalPlaylistSelect(playlistName) {
             if (state.songIndexToAdd !== null) {
                 addSongToPlaylist(playlistName, state.songIndexToAdd);
@@ -830,6 +711,7 @@
             closeAddToPlaylistModal();
         }
 
+        // 38. Function to create and name the playlist 
         function handleModalCreatePlaylist() {
             const newName = dom.modalNewPlaylistNameInput.value.trim();
             if (newName && state.songIndexToAdd !== null) {
@@ -840,6 +722,132 @@
             } else if (!newName) {
                 alert("Please enter a name for the new playlist.");
             }
+        }
+
+        // 39. Play and pause toggle 
+        function playPauseToggle() {
+            if (!dom.audioPlayer) return;
+            if (dom.audioPlayer.paused) {
+                // Attempt to play, handling potential promise rejection
+                const playPromise = dom.audioPlayer.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        console.error("Audio play failed:", error);
+                        updatePlayButtonIcon();
+                    });
+                }
+            } else {
+                dom.audioPlayer.pause();
+            }
+            // Note: 'play' and 'pause' events will trigger updatePlayButtonIcon
+        }
+
+        // 40. Function to get "Next Song Index" 
+        function getNextSongIndex() {
+            if (state.displayOrderIndices.length === 0) return null; // No songs in current view
+
+            let currentIndexInDisplayOrder = state.displayOrderIndices.indexOf(state.currentSongIndex);
+
+            // Handle case where current song isn't in the display list (e.g., after filtering/playlist change)
+            // or if no song is currently loaded (currentSongIndex is null)
+            if (currentIndexInDisplayOrder === -1 || state.currentSongIndex === null) {
+                return state.displayOrderIndices[0]; // Start from the beginning of the current view
+            }
+
+            // Determine next index based on repeat mode
+            if (state.repeatMode === 'one' && !dom.audioPlayer.paused) { // Only repeat 'one' if actually playing
+                return state.currentSongIndex; // Return current song to repeat it
+            }
+
+            let nextIndexInDisplayOrder = (currentIndexInDisplayOrder + 1);
+
+            if (nextIndexInDisplayOrder >= state.displayOrderIndices.length) {
+                if (state.repeatMode === 'all' || state.currentPlaylist) { // Wrap around if repeating all or in a playlist
+                    nextIndexInDisplayOrder = 0;
+                } else {
+                    return null; // Stop at the end if not repeating all and not in a playlist
+                }
+            }
+
+            return state.displayOrderIndices[nextIndexInDisplayOrder];
+        }
+
+        // 40. Function to get "Previous Song Index"
+        function getPreviousSongIndex() {
+            if (state.displayOrderIndices.length === 0) return null;
+
+            let currentIndexInDisplayOrder = state.displayOrderIndices.indexOf(state.currentSongIndex);
+
+            // Handle edge cases like current song not found or no song loaded
+            if (currentIndexInDisplayOrder === -1 || state.currentSongIndex === null) {
+                return state.displayOrderIndices[0]; // Default to first song
+            }
+
+            let prevIndexInDisplayOrder = (currentIndexInDisplayOrder - 1);
+
+            if (prevIndexInDisplayOrder < 0) {
+                if (state.repeatMode === 'all' || state.currentPlaylist) { // Wrap around if repeating or in playlist
+                    prevIndexInDisplayOrder = state.displayOrderIndices.length - 1;
+                } else {
+                    return state.displayOrderIndices[0]; // Go back to first song if not repeating/playlist
+                }
+            }
+            return state.displayOrderIndices[prevIndexInDisplayOrder];
+        }
+
+        // 41. Function to playNext Song 
+        function playNext() {
+            const nextIndex = getNextSongIndex();
+            if (nextIndex !== null) {
+                loadSong(nextIndex, true);
+            } else {
+                // Optional: Stop playback or handle end of non-repeating list
+                dom.audioPlayer.pause();
+                loadSong(state.displayOrderIndices[0] || 0, false); // Go back to first song, paused
+                console.log("End of playlist (no repeat)");
+            }
+        }
+
+        // 42. Function to playPrevious song 
+        function playPrevious() {
+            // If more than 3 seconds into the song, restart it
+            if (dom.audioPlayer.currentTime > 3) {
+                dom.audioPlayer.currentTime = 0;
+            } else {
+                const prevIndex = getPreviousSongIndex();
+                if (prevIndex !== null) {
+                    loadSong(prevIndex, true); // Load and play previous
+                } else {
+                    // Handle beginning of list if needed (e.g., maybe stop or do nothing)
+                    loadSong(state.displayOrderIndices[0] || 0, true); // Restart first song
+                }
+            }
+        }
+
+        // --- Feature Toggles & Modes ---
+        // 43. Function for shuffle songs through main player 
+        function toggleShuffleMode() {
+            state.isShuffleMode = !state.isShuffleMode;
+            localStorage.setItem("isShuffleMode", state.isShuffleMode); // Save preference
+            updateDisplayOrder(); // Update the order used for playback and display
+            renderPlaylist(); // Re-render playlist in the new order
+            updateShuffleButtonUI();
+        }
+
+        // 43. Function for Repeat songs through main player 
+        function toggleRepeatMode() {
+            if (state.repeatMode === 'none') state.repeatMode = 'all';
+            else if (state.repeatMode === 'all') state.repeatMode = 'one';
+            else state.repeatMode = 'none';
+            localStorage.setItem("repeatMode", state.repeatMode); // Save preference
+            updateRepeatButtonUI();
+        }
+
+        // 43. Function for changing theme
+        function toggleTheme() {
+            const isLight = dom.themeToggle.checked;
+            dom.body.classList.toggle('light-theme', isLight);
+            localStorage.setItem("theme", isLight ? "light" : "dark");
         }
 
         // --- Event Handlers ---

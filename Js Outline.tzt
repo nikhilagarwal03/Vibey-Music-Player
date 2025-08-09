@@ -1,0 +1,193 @@
+formatTime
+shuffleArray
+clamp
+saveToLocalStorage
+loadFromLocalStorage
+
+loadPlaylists
+    saveToLocalStorage
+
+savePlaylists
+    saveToLocalStorage
+
+renderUserPlaylists
+
+createPlaylist
+    savePlaylists
+    renderUserPlaylists
+
+updateDisplayOrder
+    shuffleArray
+
+syncActiveListItem
+
+createSongListItemHTML
+
+renderPlaylist
+    createSongListItemHTML
+    syncActiveListItem
+
+addSongToPlaylist
+    savePlaylists
+    updateDisplayOrder
+    renderPlaylist
+
+removeSongFromPlaylist
+    savePlaylists
+    updateDisplayOrder
+    renderPlaylist
+
+loadPlayStats
+    loadFromLocalStorage
+
+updateAndSavePlayStats
+    saveToLocalStorage
+
+updatePlayButtonIcon
+    formatTime
+    clamp
+
+updateVolumeIcon
+updateProgress
+updateRepeatButtonUI
+updateShuffleButtonUI
+updatePlaylistTitleAndButton
+updateMainFavoriteButton
+
+renderFavoritesList
+    createSongListItemHTML
+
+loadFavorites
+    loadFromLocalStorage
+    saveToLocalStorage
+
+saveFavorites
+    saveToLocalStorage
+
+toggleFavorite
+    saveFavorites
+    renderPlaylist
+    renderFavoritesList
+    updateMainFavoriteButton
+
+loadSong
+    formatTime
+    updateMainFavoriteButton
+    syncActiveListItem
+    updateAndSavePlayStats
+
+applySort
+    updateDisplayOrder
+    renderPlaylist
+
+applySearchFilter
+    updateDisplayOrder
+    renderPlaylist
+
+showPlaylist
+    updatePlaylistTitleAndButton
+    updateDisplayOrder
+    renderPlaylist
+    renderUserPlaylists
+    loadSong
+
+showAllSongs
+    applySort
+    updatePlaylistTitleAndButton();
+    updateDisplayOrder
+    renderPlaylist
+    renderUserPlaylists
+
+deletePlaylist
+    savePlaylists
+    renderUserPlaylists
+    showAllSongs
+
+openAddToPlaylistModal
+closeAddToPlaylistModal
+handleModalPlaylistSelect
+    closeAddToPlaylistModal
+handleModalCreatePlaylist
+    closeAddToPlaylistModal
+
+playPauseToggle
+    updatePlayButtonIcon
+
+getNextSongIndex
+getPreviousSongIndex
+
+playNext
+    getNextSongIndex
+    loadSong
+
+playPrevious
+    getPreviousSongIndex
+    loadSong
+
+toggleShuffleMode
+    updateDisplayOrder
+    renderPlaylist
+    updateShuffleButtonUI
+
+toggleRepeatMode
+    updateRepeatButtonUI
+
+toggleTheme
+
+handlePlayPauseClick
+    playPauseToggle
+
+handleNextClick
+    playNext
+
+handlePrevClick
+    playPrevious
+
+handleVolumeChange
+handleVolumeIconClick
+handleAudioEnded
+    playNext
+
+handleProgressClick
+    clamp
+    updateProgress
+
+handleProgressMouseDown
+    handleProgressDrag
+    handleProgressMouseUp
+
+handleProgressDrag
+    clamp
+    formatTime
+
+handleProgressMouseUp
+    clamp
+    handleProgressDrag
+    handleProgressMouseUp
+    updateProgress
+
+handleMainFavoriteClick
+    toggleFavorite
+
+handleListClick
+    toggleFavorite
+    loadSong
+    playPauseToggle
+
+handleCreatePlaylistClick
+    createPlaylist
+
+handleSongListClick
+    toggleFavorite
+    openAddToPlaylistModal
+    removeSongFromPlaylist
+    loadSong
+    playPauseToggle
+
+handleUserPlaylistListClick
+    showPlaylist
+    deletePlaylist
+
+addEventListeners
+
+initializePlayer
