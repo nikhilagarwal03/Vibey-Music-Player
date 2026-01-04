@@ -24,7 +24,7 @@ self.addEventListener('install', evt => {
         return cache.addAll(staticAssets);
       }),
 
-      // 2. NEW ROBUST METHOD: Cache audio and covers individually
+      //  Cache audio and covers individually
       caches.open(audioCacheName).then(cache => {
         console.log('Caching media assets individually...');
         return fetch('songs.json')
