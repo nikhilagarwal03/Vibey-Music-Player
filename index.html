@@ -124,7 +124,13 @@
         <img src="img1.png" alt="Vibey Logo" class="branding-logo" />
         <div class="branding-content">
             <h2 class="branding-title">Vibey</h2>
-            <p class="developer-credit">Crafted by <strong>Nikhil Agarwal</strong></p>
+            <div class="branding-meta">
+                <p class="developer-credit">Crafted by <strong>Nikhil Agarwal</strong></p>
+                <a class="github-link" href="https://github.com/nikhilagarwal03" target="_blank" rel="noopener noreferrer"
+                    aria-label="GitHub profile of Nikhil Agarwal">
+                    <i class="fab fa-github"></i>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -141,6 +147,40 @@
             </div>
         </div>
     </div>
+
+    <div id="disclaimer-modal" class="modal disclaimer-modal" role="dialog" aria-modal="true"
+        aria-labelledby="disclaimer-title" aria-describedby="disclaimer-message">
+        <div class="modal-content card disclaimer-modal-content">
+            <h4 id="disclaimer-title">Educational Notice</h4>
+            <p id="disclaimer-message" class="disclaimer-message">This is only for Educational Purposes. The Owner
+                of the Website doesn't own any of the songs. The copyright of songs belongs to their respective
+                owners.</p>
+            <button id="disclaimer-got-it-btn" class="btn small-btn disclaimer-confirm-btn">Got it</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const disclaimerModal = document.getElementById('disclaimer-modal');
+            const gotItButton = document.getElementById('disclaimer-got-it-btn');
+            const storageKey = 'vibey-disclaimer-accepted';
+
+            if (!disclaimerModal || !gotItButton) return;
+
+            const closeDisclaimer = () => {
+                disclaimerModal.classList.remove('modal-active');
+                document.body.classList.remove('no-scroll');
+                sessionStorage.setItem(storageKey, 'true');
+            };
+
+            if (sessionStorage.getItem(storageKey) !== 'true') {
+                disclaimerModal.classList.add('modal-active');
+                document.body.classList.add('no-scroll');
+            }
+
+            gotItButton.addEventListener('click', closeDisclaimer);
+        })();
+    </script>
 
     <script src="script.js" defer></script>
     <script>
